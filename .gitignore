@@ -1,8 +1,15 @@
+# editor / OS noise
+.DS_Store
+*.swp
+*.bak
+*.log
+
+# LazyVim / lazy.nvim scratch
 tt.*
 .tests
 doc/tags
 debug
 .repro
 foo.*
-*.log
 data
+
