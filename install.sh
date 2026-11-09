@@ -112,7 +112,10 @@ if [ "$DOCTOR" = 1 ]; then
   done
   if have nvim; then
     echo
-    NVIM_APPNAME="$APPNAME" nvim --headless -c 'lua require("xc.headless").doctor()' 2>&1 || true
+    # -u NONE: only read the filesystem. Loading the full config here would make
+    # lazy.nvim install plugins (and rewrite lazy-lock.json) with whatever nvim is on PATH.
+    NVIM_APPNAME="$APPNAME" nvim --headless -u NONE --cmd "set rtp^=$REPO_DIR" \
+      -c 'lua require("xc.headless").doctor()' -c 'cquit 1' 2>&1 || true
   fi
   exit 0
 fi
@@ -235,14 +238,26 @@ status=0
 if [ "$DO_PLUGINS" = 1 ]; then
   info "installing plugins pinned in lazy-lock.json ..."
   # 'Lazy! restore' installs missing plugins and checks out the locked commits.
-  if ! NVIM_APPNAME="$APPNAME" nvim --headless "+Lazy! restore" +qa >"$TMP_DIR/lazy.log" 2>&1; then
+  # On a fresh install, plugins cloned while the specs load can land on a newer
+  # commit and get written back to the lockfile, so keep a copy and run twice.
+  cp "$REPO_DIR/lazy-lock.json" "$TMP_DIR/lazy-lock.json"
+  lazy_ok=1
+  for _ in 1 2; do
+    cp "$TMP_DIR/lazy-lock.json" "$REPO_DIR/lazy-lock.json"
+    NVIM_APPNAME="$APPNAME" nvim --headless "+Lazy! restore" +qa >"$TMP_DIR/lazy.log" 2>&1 || lazy_ok=0
+  done
+  if ! cmp -s "$TMP_DIR/lazy-lock.json" "$REPO_DIR/lazy-lock.json"; then
+    lazy_ok=0; warn "lazy-lock.json changed during restore; the original is kept"
+    cp "$TMP_DIR/lazy-lock.json" "$REPO_DIR/lazy-lock.json"
+  fi
+  if [ "$lazy_ok" = 0 ]; then
     status=1; warn "plugin install reported errors:"; tail -n 20 "$TMP_DIR/lazy.log" >&2
   else
     info "plugins ok"
   fi
   if [ "$DO_LSP" = 1 ]; then
     info "installing language servers, tree-sitter parsers, completion binary ..."
-    if ! NVIM_APPNAME="$APPNAME" nvim --headless -c 'lua require("xc.headless").install()' 2>&1 | sed 's/^/    /'; then
+    if ! NVIM_APPNAME="$APPNAME" nvim --headless -c 'lua require("xc.headless").install()' -c 'cquit 1' 2>&1 | sed 's/^/    /'; then
       status=1
     fi
   else
