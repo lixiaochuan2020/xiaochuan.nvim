@@ -181,6 +181,7 @@ To move Neovim forward, change `NVIM_VERSION` in `install.sh` and re-run it.
 | Weird icons or boxes | Install a Nerd Font in your local terminal. |
 | Wrong colours | Use a true-colour terminal; `echo $TERM` should be e.g. `xterm-256color` or `tmux-256color`. |
 | Copy does not reach my laptop | Terminal must support OSC 52 (iTerm2, kitty, WezTerm, Alacritty, Windows Terminal, Ghostty). In tmux see the note above. |
+| `ENAMETOOLONG` or "loop or previous error loading module 'mason-…'"; `./install.sh` hangs at `:MasonUpdate` | The data dir path is too long. Neovim's bytecode cache names each file after the full module path (`/` becomes `%2f`), and macOS allows 255 bytes per file name. Use a shorter `XDG_DATA_HOME` (or a short symlink to it). |
 | Anything else | `:checkhealth`, `./install.sh --doctor`, `:messages`. |
 
 ## Uninstall
