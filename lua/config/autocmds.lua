@@ -26,6 +26,17 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+-- LaTeX/BibTeX: no format on save. texlab would run latexindent / its BibTeX
+-- formatter on every write and reflow the whole file into a huge diff.
+-- <leader>cf still formats on demand.
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup("tex_no_autoformat"),
+  pattern = { "tex", "plaintex", "bib" },
+  callback = function()
+    vim.b.autoformat = false
+  end,
+})
+
 -- Job scripts on clusters (SLURM/PBS) are shell scripts even without a .sh suffix.
 vim.filetype.add({
   extension = { sbatch = "sh", slurm = "sh", pbs = "sh" },
