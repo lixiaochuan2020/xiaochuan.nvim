@@ -4,6 +4,8 @@ Write LaTeX in Neovim, compile with latexmk, preview in Skim, and jump between t
 source and the PDF in both directions. Nothing else is added yet: no snippets,
 no grammar checking, no autosave.
 
+New to this editor? Start with [docs/getting-started-tex.md](docs/getting-started-tex.md).
+
 ## Requirements on this Mac
 
 | Tool | Status | Notes |
