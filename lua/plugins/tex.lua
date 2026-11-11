@@ -9,7 +9,11 @@ return {
     -- The extra already uses `config`; a second `config` here would replace it.
     init = function()
       -- Forward search (<localleader>lv) opens the PDF in Skim at the cursor line.
-      vim.g.vimtex_view_method = "skim"
+      -- Skim is macOS-only (VimTeX checks for it via osascript and errors
+      -- elsewhere), so other systems keep VimTeX's default viewer.
+      if vim.fn.has("mac") == 1 then
+        vim.g.vimtex_view_method = "skim"
+      end
       -- Merged onto VimTeX's latexmk defaults (-synctex=1 etc.): aux files and
       -- the PDF go to build/, so the project folder holds only sources.
       vim.g.vimtex_compiler_latexmk = { out_dir = "build" }
