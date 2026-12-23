@@ -194,4 +194,4 @@ rm -rf ~/.local/nvim-v0.12.5 ~/.local/bin/nvim
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+Xiaochuan Li’s original configuration, scripts, and documentation are licensed under [MITNC-1.0](LICENSE). Third-party material retains its original terms, including the [Apache License 2.0](LICENSE-APACHE) for inherited Apache-licensed code.
